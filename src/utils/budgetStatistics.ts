@@ -59,7 +59,7 @@ const toNumber = (value: unknown): number => {
   return Number.isFinite(number) ? number : 0
 }
 
-/** Ignores case, punctuation and word order, so "Lommepenge – Jacob" and "Jacob lommepenge" are the same expense. */
+/** Ignores case, punctuation and word order, so "Allowance – Alex" and "Alex allowance" are the same expense. */
 const toKey = (name: string): string => {
   const words = name.toLowerCase().match(/[\p{L}\p{N}]+/gu)
   return words ? words.sort().join(' ') : name.trim()

@@ -101,12 +101,12 @@ describe('buildYearReports', () => {
   it('ignores punctuation and word order in names', () => {
     const reports = buildYearReports(
       years({
-        2020: [budget('Default', { Børn: { 'Jacob lommepenge': 10 } })],
-        2021: [budget('Default', { Børn: { 'Lommepenge – Jacob': 10 } })],
+        2020: [budget('Default', { Kids: { 'Alex allowance': 10 } })],
+        2021: [budget('Default', { Kids: { 'Allowance – Alex': 10 } })],
       }),
     )
 
-    expect(rankExpenses(reports, 'item')).toMatchObject([{ name: 'Lommepenge – Jacob', total: 240 }])
+    expect(rankExpenses(reports, 'item')).toMatchObject([{ name: 'Allowance – Alex', total: 240 }])
   })
 
   it('restates amounts in the money of the latest year', () => {
