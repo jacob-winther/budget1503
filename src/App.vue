@@ -8,10 +8,12 @@ import CopyYearDialog from './components/CopyYearDialog.vue'
 import ReportsView from './components/ReportsView.vue'
 import { useBudgetStore } from './stores/budgetStore'
 import type { BudgetItem, FlatCategoryOption, SaveCategoryPayload, SaveItemPayload, SectionType } from './types/budget'
+import { isTestSite } from './utils/environment'
 import { createBudgetExportJson, parseBudgetImportJson } from './utils/budgetFile'
 
 const store = useBudgetStore()
 
+const onTestSite = isTestSite()
 const appVersion = __APP_VERSION__
 const releaseTime = new Date(__APP_BUILD_TIME__).toLocaleString()
 
@@ -289,7 +291,7 @@ const onImportBudgetSelected = async (event: Event) => {
 
 <template>
   <main class="page">
-    <h1 class="content-width">Budget Planner</h1>
+    <h1 class="content-width">Budget Planner <span v-if="onTestSite" class="test-badge">Test</span></h1>
 
     <ReportsView
       v-if="showReports"

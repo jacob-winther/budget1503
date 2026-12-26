@@ -1,0 +1,68 @@
+# Publishes the promoted build and the newest build. Called by the other workflows.
+name: Publish site
+
+on:
+  workflow_call:
+    outputs:
+      production:
+        description: Version running in production
+        value: ${{ jobs.publish.outputs.production }}
+      test:
+        description: Version running on test
+        value: ${{ jobs.publish.outputs.test }}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    # Which versions to publish is read from the releases, so if a queued run is replaced by a newer
+    # one, the newer one publishes both changes.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      production: ${{ steps.site.outputs.production }}
+      test: ${{ steps.site.outputs.test }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Assemble site
+        id: site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/assemble-site.sh
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Check that both versions are live
+        env:
+          URL: ${{ steps.deployment.outputs.page_url }}
+          PRODUCTION: ${{ steps.site.outputs.production }}
+          TEST: ${{ steps.site.outputs.test }}
+        run: |
+          for attempt in $(seq 1 20); do
+            production=$(curl -fsS "${URL%/}/version.txt?$GITHUB_RUN_ID-$attempt" || true)
+            test=$(curl -fsS "${URL%/}/test/version.txt?$GITHUB_RUN_ID-$attempt" || true)
+            if [ "$production" = "$PRODUCTION" ] && [ "$test" = "$TEST" ]; then
+              echo "- Production: [$PRODUCTION](${URL%/}/)" >> "$GITHUB_STEP_SUMMARY"
+              echo "- Test: [$TEST](${URL%/}/test/)" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 6
+          done
+          echo "::error::Expected $PRODUCTION and $TEST (test), found '$production' and '$test'."
+          exit 1

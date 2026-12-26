@@ -14,10 +14,11 @@ import type {
   YearData,
 } from '../types/budget'
 import { computeMonthsFromFrequency } from '../utils/frequency'
+import { storageKey } from '../utils/environment'
 import { createReportSettings, type ReportSettings } from '../utils/budgetStatistics'
 
-const STORAGE_KEY = 'budget-app-data-v1'
-const REPORT_SETTINGS_KEY = 'budget-app-report-settings-v1'
+const STORAGE_KEY = storageKey('budget-app-data-v1')
+const REPORT_SETTINGS_KEY = storageKey('budget-app-report-settings-v1')
 const ENTRY_TITLE_MAX_LENGTH = 28
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
