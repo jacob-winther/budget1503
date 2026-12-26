@@ -14,8 +14,10 @@ import type {
   YearData,
 } from '../types/budget'
 import { computeMonthsFromFrequency } from '../utils/frequency'
+import { createReportSettings, type ReportSettings } from '../utils/budgetStatistics'
 
 const STORAGE_KEY = 'budget-app-data-v1'
+const REPORT_SETTINGS_KEY = 'budget-app-report-settings-v1'
 const ENTRY_TITLE_MAX_LENGTH = 28
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -286,6 +288,18 @@ interface SerializedBudgetStore {
   data: BudgetData
 }
 
+const loadReportSettings = (): ReportSettings => {
+  const defaults = createReportSettings()
+  if (typeof localStorage === 'undefined') return defaults
+
+  try {
+    const stored = JSON.parse(localStorage.getItem(REPORT_SETTINGS_KEY) ?? '{}') as Partial<ReportSettings> | null
+    return { ...defaults, ...stored }
+  } catch {
+    return defaults
+  }
+}
+
 export const useBudgetStore = defineStore('budget', () => {
   const currentYear = ref(new Date().getFullYear())
   const yearSlideDirection = ref<'slide-left' | 'slide-right'>('slide-left')
@@ -382,6 +396,30 @@ export const useBudgetStore = defineStore('budget', () => {
     },
     { deep: true },
   )
+
+  const reportSettings = ref<ReportSettings>(loadReportSettings())
+
+  watch(
+    reportSettings,
+    (settings) => {
+      if (typeof localStorage === 'undefined') return
+      localStorage.setItem(REPORT_SETTINGS_KEY, JSON.stringify(settings))
+    },
+    { deep: true },
+  )
+
+  const setReportBudget = (year: number, budgetId: string): void => {
+    reportSettings.value.budgetIds[year] = budgetId
+  }
+
+  /** Counts a category as another one in reports. Without a target it stands on its own again. */
+  const joinReportCategory = (categoryKey: string, targetKey: string | null): void => {
+    if (targetKey && targetKey !== categoryKey) {
+      reportSettings.value.joinedCategories[categoryKey] = targetKey
+    } else {
+      delete reportSettings.value.joinedCategories[categoryKey]
+    }
+  }
 
   const setYear = (year: number): void => {
     currentYear.value = Number(year)
@@ -753,6 +791,9 @@ export const useBudgetStore = defineStore('budget', () => {
   const getItemMonthlyAverage = (item: BudgetItem): number => itemMonthlyAverage(item)
 
   return {
+    reportSettings,
+    setReportBudget,
+    joinReportCategory,
     MONTHS,
     currentYear,
     currentBudgetId,

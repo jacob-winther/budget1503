@@ -18,6 +18,7 @@ const emit = defineEmits<{
   (event: 'copy-budget'): void
   (event: 'import-budget'): void
   (event: 'export-budget'): void
+  (event: 'open-reports'): void
 }>()
 
 const yearHovered = ref(false)
@@ -48,6 +49,7 @@ const hoveredBudgetId = ref<string | null>(null)
       <Button label="Copy Budget" icon="pi pi-copy" @click="emit('copy-budget')" />
       <Button label="Import" severity="secondary" @click="emit('import-budget')" />
       <Button label="Export" severity="secondary" @click="emit('export-budget')" />
+      <Button label="Reports" icon="pi pi-chart-line" severity="secondary" @click="emit('open-reports')" />
     </div>
 
     <div class="budget-tabs">
