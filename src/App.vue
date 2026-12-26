@@ -5,6 +5,7 @@ import BudgetTable from './components/BudgetTable.vue'
 import ItemFormDialog from './components/ItemFormDialog.vue'
 import CategoryFormDialog from './components/CategoryFormDialog.vue'
 import CopyYearDialog from './components/CopyYearDialog.vue'
+import ReportsView from './components/ReportsView.vue'
 import { useBudgetStore } from './stores/budgetStore'
 import type { BudgetItem, FlatCategoryOption, SaveCategoryPayload, SaveItemPayload, SectionType } from './types/budget'
 import { createBudgetExportJson, parseBudgetImportJson } from './utils/budgetFile'
@@ -13,6 +14,8 @@ const store = useBudgetStore()
 
 const appVersion = __APP_VERSION__
 const releaseTime = new Date(__APP_BUILD_TIME__).toLocaleString()
+
+const showReports = ref(false)
 
 const showItemDialog = ref(false)
 const itemDialogMode = ref<'create' | 'edit'>('create')
@@ -288,64 +291,78 @@ const onImportBudgetSelected = async (event: Event) => {
   <main class="page">
     <h1 class="content-width">Budget Planner</h1>
 
-    <BudgetToolbar class="content-width"
-      :year="store.currentYear"
-      :budgets="store.currentYearData.budgets.map(b => ({ id: b.id, name: b.name }))"
-      :current-budget-id="store.currentBudgetId"
-      @prev-year="store.goToPreviousYear"
-      @next-year="store.goToNextYear"
-      @create-budget="onCreateBudget"
-      @select-budget="store.setCurrentBudget"
-      @rename-budget="onRenameBudget"
-      @delete-budget="onDeleteBudget"
-      @copy-budget="onCopyBudget"
-      @import-budget="onImportBudgetClick"
-      @export-budget="onExportBudget"
+    <ReportsView
+      v-if="showReports"
+      class="content-width"
+      :data="store.data"
+      :months="store.MONTHS"
+      :settings="store.reportSettings"
+      @select-budget="store.setReportBudget"
+      @join-category="store.joinReportCategory"
+      @close="showReports = false"
     />
 
-    <input
-      ref="importFileInput"
-      type="file"
-      accept="application/json,.json"
-      style="display: none"
-      @change="onImportBudgetSelected"
-    />
+    <template v-else>
+      <BudgetToolbar class="content-width"
+        :year="store.currentYear"
+        :budgets="store.currentYearData.budgets.map(b => ({ id: b.id, name: b.name }))"
+        :current-budget-id="store.currentBudgetId"
+        @prev-year="store.goToPreviousYear"
+        @next-year="store.goToNextYear"
+        @create-budget="onCreateBudget"
+        @select-budget="store.setCurrentBudget"
+        @rename-budget="onRenameBudget"
+        @delete-budget="onDeleteBudget"
+        @copy-budget="onCopyBudget"
+        @import-budget="onImportBudgetClick"
+        @export-budget="onExportBudget"
+        @open-reports="showReports = true"
+      />
 
-    <p class="edit-hint content-width">Hover over an amount to edit</p>
+      <input
+        ref="importFileInput"
+        type="file"
+        accept="application/json,.json"
+        style="display: none"
+        @change="onImportBudgetSelected"
+      />
 
-    <div class="content-width" style="overflow: hidden;">
-      <Transition :name="store.yearSlideDirection">
-        <BudgetTable
-          :key="store.currentYear"
-          :months="store.MONTHS"
-          :sections="store.sections"
-          :expense-totals="store.expenseTotals"
-          :income-totals="store.incomeTotals"
-          :difference-monthly="store.monthlyDifference"
-          :difference-yearly="store.differenceYearly"
-          :editing-category-id="editingCategoryId"
-          :editing-item-id="editingItemId"
-          :get-section-totals="store.getSectionTotals"
-          :get-category-totals="store.getCategoryTotals"
-          :get-item-year-total="store.getItemYearTotal"
-          :get-item-monthly-average="store.getItemMonthlyAverage"
-          @toggle-section="store.toggleSectionCollapse"
-          @add-category="openNewCategoryDialog"
-          @toggle-category="store.toggleCategoryCollapse"
-          @add-item="openNewItemDialog"
-          @start-category-edit="startInlineCategoryEdit"
-          @save-category-edit="saveInlineCategoryEdit"
-          @cancel-category-edit="cancelInlineCategoryEdit"
-          @delete-category="deleteInlineCategory"
-          @start-item-edit="startInlineItemEdit"
-          @open-item-modal="openItemModal"
-          @save-item-edit="saveInlineItemEdit"
-          @cancel-item-edit="cancelInlineItemEdit"
-          @delete-item="deleteInlineItem"
-          @move-item="onMoveItem"
-        />
-      </Transition>
-    </div>
+      <p class="edit-hint content-width">Hover over an amount to edit</p>
+
+      <div class="content-width" style="overflow: hidden;">
+        <Transition :name="store.yearSlideDirection">
+          <BudgetTable
+            :key="store.currentYear"
+            :months="store.MONTHS"
+            :sections="store.sections"
+            :expense-totals="store.expenseTotals"
+            :income-totals="store.incomeTotals"
+            :difference-monthly="store.monthlyDifference"
+            :difference-yearly="store.differenceYearly"
+            :editing-category-id="editingCategoryId"
+            :editing-item-id="editingItemId"
+            :get-section-totals="store.getSectionTotals"
+            :get-category-totals="store.getCategoryTotals"
+            :get-item-year-total="store.getItemYearTotal"
+            :get-item-monthly-average="store.getItemMonthlyAverage"
+            @toggle-section="store.toggleSectionCollapse"
+            @add-category="openNewCategoryDialog"
+            @toggle-category="store.toggleCategoryCollapse"
+            @add-item="openNewItemDialog"
+            @start-category-edit="startInlineCategoryEdit"
+            @save-category-edit="saveInlineCategoryEdit"
+            @cancel-category-edit="cancelInlineCategoryEdit"
+            @delete-category="deleteInlineCategory"
+            @start-item-edit="startInlineItemEdit"
+            @open-item-modal="openItemModal"
+            @save-item-edit="saveInlineItemEdit"
+            @cancel-item-edit="cancelInlineItemEdit"
+            @delete-item="deleteInlineItem"
+            @move-item="onMoveItem"
+          />
+        </Transition>
+      </div>
+    </template>
 
     <ItemFormDialog
       :visible="showItemDialog"

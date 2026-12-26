@@ -11,6 +11,7 @@ A personal budgeting app built with Vue 3, Vite, and PrimeVue. Manage multiple b
 - Calculated values with visual indicators
 - Drag-and-drop row reordering
 - Clean CSV export
+- Reports across all years: income and expenses, money left over, spending per category, what changed between two years, any single expense over time, and an optional inflation adjustment. Choose which budget counts for years with several, and join categories that were renamed
 - Printer-friendly layout optimised for A4 landscape — trigger with `Ctrl+P` / `Cmd+P`
 - Build-time versioning — patch version auto-increments on each build, with version number and release timestamp shown in the app footer
 - All data stored in browser localStorage — no server, no account required
@@ -42,6 +43,7 @@ npm run coverage    # run tests with coverage report
 The project follows a **smart stores / dumb components** architecture:
 
 - All business logic, state, calculations, and persistence live in `src/stores/budgetStore.ts`
+- Statistics behind the reports are pure functions in `src/utils/budgetStatistics.ts`
 - Components are presentational — they receive props and emit events, delegating mutations to the store
 - Dialog components manage their own form state (draft values, validation) which is appropriate UI-layer responsibility
 
