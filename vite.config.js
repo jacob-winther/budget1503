@@ -11,7 +11,8 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(pkg.version),
     __APP_BUILD_TIME__: JSON.stringify(new Date().toISOString()),
   },
-  base: '/budget1503/',
+  // Relative, so the same build works in production and under /test/.
+  base: './',
   test: {
     environment: 'jsdom',
     globals: true,

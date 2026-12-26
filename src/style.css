@@ -28,6 +28,15 @@ body {
   font-weight: 700;
 }
 
+.test-badge {
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: #fbb315;
+  color: #1f2937;
+  font-size: 0.75rem;
+}
+
 .edit-hint {
   margin: 0 auto 8px;
   font-size: 0.72rem;

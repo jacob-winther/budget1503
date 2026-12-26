@@ -1,0 +1,48 @@
+name: Promote to production
+run-name: "Promote ${{ inputs.version }} to production"
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to run in production, such as v1.0.24. The version you tested is in the footer of the test site.
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  promote:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    environment:
+      name: production
+      url: https://jacob-winther.github.io/budget1503/
+    steps:
+      - name: Mark build as the production version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          builds=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" \
+            --jq '.[] | select(.draft | not) | select(any(.assets[]; .name == "site.tar.gz")) | .tag_name' | sort -V)
+
+          if [ -z "$VERSION" ] || ! grep -qxF -- "$VERSION" <<<"$builds"; then
+            echo "::error::There is no build called '$VERSION'. Newest builds: $(tail -5 <<<"$builds" | paste -sd ' ')"
+            exit 1
+          fi
+
+          gh release edit "$VERSION" --prerelease=false --latest
+          echo "## Promoted $VERSION to production" >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    needs: promote
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/publish.yml
