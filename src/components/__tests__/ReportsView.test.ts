@@ -1,8 +1,11 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { defineComponent, h } from 'vue'
 import { mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
 import ReportsView from '../ReportsView.vue'
 import type { Budget, BudgetData } from '../../types/budget'
-import { createReportSettings } from '../../utils/budgetStatistics'
+import { useBudgetStore } from '../../stores/budgetStore'
+import { useReportStore } from '../../stores/reportStore'
 
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
@@ -30,7 +33,29 @@ const budget = (name: string, rent: number, pay = 0): Budget => ({
   })),
 })
 
-const mountWith = (data: BudgetData) => mount(ReportsView, { props: { data, months, settings: createReportSettings() } })
+// Connected to the store the way App.vue does it, so choices on the page lead to new numbers.
+const mountWith = (data: BudgetData) => {
+  useBudgetStore().data = data
+  const store = useReportStore()
+
+  return mount(
+    defineComponent(() => () =>
+      h(ReportsView, {
+        report: store.report,
+        view: store.view,
+        months,
+        onSelectBudget: store.selectBudget,
+        onJoinCategory: store.joinCategory,
+        onChangeView: store.changeView,
+      }),
+    ),
+  )
+}
+
+beforeEach(() => {
+  localStorage.clear()
+  setActivePinia(createPinia())
+})
 
 describe('ReportsView', () => {
   it('explains when there is nothing to report', () => {
@@ -69,9 +94,6 @@ describe('ReportsView', () => {
     expect(wrapper.text()).toContain('Expenses since 20190%')
 
     await wrapper.find('[data-test="budget-2020"]').setValue('Cabin')
-    expect(wrapper.emitted('select-budget')).toEqual([[2020, 'Cabin']])
-
-    await wrapper.setProps({ settings: { budgetIds: { 2020: 'Cabin' }, joinedCategories: {} } })
     expect(wrapper.text()).toContain('Expenses in 2020600')
   })
 
