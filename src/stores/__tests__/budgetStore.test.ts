@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import { nextTick } from 'vue'
 import { useBudgetStore } from '../budgetStore'
 
 type BudgetStore = ReturnType<typeof useBudgetStore>
@@ -950,21 +949,6 @@ describe('budgetStore', () => {
       const refreshed = getExpenseSection(store).categories.flatMap((c) => c.items).find((i) => i.id === item.id)!
       expect(refreshed.weekday).toBeUndefined()
       expect(refreshed.quarterStartMonth).toBeUndefined()
-    })
-  })
-
-  it('remembers report choices between visits', async () => {
-    const store = useBudgetStore()
-    store.setReportBudget(2020, 'budget-1')
-    store.joinReportCategory('groceries', 'household')
-    store.joinReportCategory('car', 'transport')
-    store.joinReportCategory('car', null)
-    await nextTick()
-
-    setActivePinia(createPinia())
-    expect(useBudgetStore().reportSettings).toEqual({
-      budgetIds: { 2020: 'budget-1' },
-      joinedCategories: { groceries: 'household' },
     })
   })
 })

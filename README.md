@@ -52,8 +52,8 @@ npm run coverage    # run tests with coverage report
 
 The project follows a **smart stores / dumb components** architecture:
 
-- All business logic, state, calculations, and persistence live in `src/stores/budgetStore.ts`
-- Statistics behind the reports are pure functions in `src/utils/budgetStatistics.ts`
+- All business logic, state, calculations, and persistence live in the stores: `src/stores/budgetStore.ts` for the budgets and `src/stores/reportStore.ts` for the reports
+- Calculations that need no state are pure functions in `src/utils/`, called by the stores
 - Components are presentational — they receive props and emit events, delegating mutations to the store
 - Dialog components manage their own form state (draft values, validation) which is appropriate UI-layer responsibility
 

@@ -7,17 +7,24 @@ import CategoryFormDialog from './components/CategoryFormDialog.vue'
 import CopyYearDialog from './components/CopyYearDialog.vue'
 import ReportsView from './components/ReportsView.vue'
 import { useBudgetStore } from './stores/budgetStore'
+import { useReportStore } from './stores/reportStore'
 import type { BudgetItem, FlatCategoryOption, SaveCategoryPayload, SaveItemPayload, SectionType } from './types/budget'
 import { isTestSite } from './utils/environment'
 import { createBudgetExportJson, parseBudgetImportJson } from './utils/budgetFile'
 
 const store = useBudgetStore()
+const reportStore = useReportStore()
 
 const onTestSite = isTestSite()
 const appVersion = __APP_VERSION__
 const releaseTime = new Date(__APP_BUILD_TIME__).toLocaleString()
 
 const showReports = ref(false)
+
+const openReports = () => {
+  reportStore.resetView()
+  showReports.value = true
+}
 
 const showItemDialog = ref(false)
 const itemDialogMode = ref<'create' | 'edit'>('create')
@@ -296,11 +303,12 @@ const onImportBudgetSelected = async (event: Event) => {
     <ReportsView
       v-if="showReports"
       class="content-width"
-      :data="store.data"
+      :report="reportStore.report"
+      :view="reportStore.view"
       :months="store.MONTHS"
-      :settings="store.reportSettings"
-      @select-budget="store.setReportBudget"
-      @join-category="store.joinReportCategory"
+      @select-budget="reportStore.selectBudget"
+      @join-category="reportStore.joinCategory"
+      @change-view="reportStore.changeView"
       @close="showReports = false"
     />
 
@@ -318,7 +326,7 @@ const onImportBudgetSelected = async (event: Event) => {
         @copy-budget="onCopyBudget"
         @import-budget="onImportBudgetClick"
         @export-budget="onExportBudget"
-        @open-reports="showReports = true"
+        @open-reports="openReports"
       />
 
       <input
